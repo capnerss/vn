@@ -1,0 +1,408 @@
+/* Сброс стандартных отступов */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Контейнер на весь экран */
+.app-wrapper {
+  width: 100vw;
+  height: 100vh;
+  background-color: #1a1a1a;
+  color: white;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Стили для главного меню */
+.menu-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+}
+
+.game-title {
+  font-size: 3rem;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 250px;
+}
+
+button {
+  padding: 12px 20px;
+  font-size: 1.2rem;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+button:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+  transform: scale(1.05);
+}
+
+/* Стили для экранов-заглушек */
+.placeholder-screen {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.menu-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* Центрируем по вертикали */
+  align-items: center;     /* Центрируем по горизонтали */
+  gap: 40px;
+
+  /* Настройки для фоновой картинки */
+  width: 100vw;
+  height: 100vh;
+  background-size: cover;          /* Картинка заполнит весь экран без искажения пропорций */
+  background-position: center;     /* Центрируем картинку */
+  background-repeat: no-repeat;    /* Запрещаем повторение картинки мозаикой */
+
+  /* Добавляем легкое затемнение поверх картинки, чтобы белый текст читался лучше */
+  box-shadow: inset 0 0 0 2000px rgba(0, 0, 0, 0.4);
+}
+/* --- СТИЛИ ДЛЯ ЭКРАНА ИГРЫ И ДИАЛОГОВОГО ОКНА --- */
+
+.playing-screen {
+  width: 100vw;
+  height: 100vh;
+  background-color: #2a2a35; /* Временный фон, пока не добавим картинки */
+  position: relative;
+}
+
+.dialog-box-container {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  max-width: 1000px;
+  height: 180px;
+  background-color: rgba(0, 0, 0, 0.75);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 12px;
+  padding: 40px 30px 20px 30px;
+  color: white;
+  cursor: pointer;
+  font-size: 1.5rem;
+  line-height: 1.4;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  /* Запрещаем выделение текста при частых кликах мышкой */
+  user-select: none;
+}
+
+.character-name {
+  position: absolute;
+  top: -20px;
+  left: 30px;
+  background-color: #4a90e2;
+  padding: 5px 25px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 1.4rem;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.next-indicator {
+  position: absolute;
+  bottom: 20px;
+  right: 25px;
+  font-size: 1.2rem;
+  color: #4a90e2;
+  animation: bounce 1s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+/* --- СТИЛИ ДЛЯ СПРАЙТОВ ПЕРСОНАЖЕЙ --- */
+.character-container {
+  position: absolute;
+  bottom: 0; /* Привязываем персонажа к низу экрана */
+  left: 50%; /* Сдвигаем на середину... */
+  transform: translateX(-50%); /* ...и центрируем точно по оси X */
+  height: 85vh; /* Высота персонажа - 85% от высоты экрана */
+  z-index: 1; /* Слой номер 1 (находится позади текстового окна) */
+  pointer-events: none; /* Чтобы клики мышкой проходили "сквозь" картинку к окну */
+}
+
+.character-sprite {
+  height: 100%;
+  object-fit: contain; /* Картинка не будет сплющиваться или растягиваться */
+}
+
+/* --- ВАЖНО: Обновите этот класс, добавив ему z-index --- */
+.dialog-box-container {
+  /* ...ваши старые стили оставляем без изменений... */
+  position: absolute;
+  bottom: 30px;
+  /* ... */
+
+  z-index: 2; /* ДОБАВИТЬ ЭТО: Слой номер 2 (всегда поверх персонажа) */
+}
+/* --- RPG ИНТЕРФЕЙС --- */
+
+/* Затемнение фона */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100; /* Самый верхний слой */
+  backdrop-filter: blur(5px);
+}
+
+.player-sheet {
+  width: 800px;
+  height: 600px;
+  background: #1e1e24;
+  border: 2px solid #4a90e2;
+  border-radius: 15px;
+  padding: 20px;
+  position: relative;
+  color: white;
+  box-shadow: 0 0 20px rgba(74, 144, 226, 0.3);
+  display: flex;
+  flex-direction: column;
+}
+
+.close-btn {
+  position: absolute;
+  top: 10px; right: 10px;
+  background: red;
+  border: none;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.sheet-content {
+  display: flex;
+  gap: 20px;
+  height: 100%;
+  margin-top: 20px;
+}
+
+/* Колонки */
+.col-visual { width: 30%; display: flex; flex-direction: column; align-items: center; }
+.col-stats { width: 30%; border-right: 1px solid #444; border-left: 1px solid #444; padding: 0 15px; }
+.col-inventory { width: 40%; }
+
+/* Визуал */
+.player-avatar-frame {
+  width: 100%;
+  height: 80%;
+  background: #111;
+  border: 1px solid #555;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+.player-sprite-img {
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Статы */
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 1.2rem;
+  border-bottom: 1px solid #333;
+  padding-bottom: 5px;
+}
+
+.skill-tag {
+  display: inline-block;
+  background: #2a3b55;
+  padding: 5px 10px;
+  margin: 5px;
+  border-radius: 5px;
+  font-size: 0.9rem;
+  border: 1px solid #4a90e2;
+}
+
+/* Инвентарь */
+.inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.inventory-slot {
+  aspect-ratio: 1;
+  background: #2a2a2a;
+  border: 2px solid #555;
+  border-radius: 5px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+.inventory-slot:hover { border-color: white; }
+.inventory-slot.empty { opacity: 0.3; }
+
+/* Кнопка открытия профиля на экране игры */
+.ui-hud {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 10;
+  display: flex;
+  gap: 10px;
+}
+.hud-btn {
+  background: rgba(0,0,0,0.6);
+  border: 1px solid white;
+  padding: 10px;
+  cursor: pointer;
+  color: white;
+  border-radius: 5px;
+}
+/* --- КАРТА И НАВИГАЦИЯ --- */
+.navigation-panel {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    height: 80%;
+    background: rgba(20, 20, 30, 0.95);
+    border: 2px solid #4a90e2;
+    border-radius: 10px;
+    padding: 20px;
+    color: white;
+    overflow-y: auto; /* Если не влезет, появится прокрутка */
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.nav-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.nav-zone {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.zone-title {
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #ffd700;
+    border-bottom: 1px solid #555;
+}
+
+.zone-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.nav-btn {
+    text-align: left;
+    background: #333;
+    border: 1px solid #555;
+    padding: 8px;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.nav-btn:hover:not(:disabled) {
+    background: #4a90e2;
+}
+
+.nav-btn.active {
+    background: #27ae60;
+    border-color: #2ecc71;
+    cursor: default;
+}
+
+/* Кнопка открытия карты в игре */
+.map-btn {
+    background: linear-gradient(45deg, #2c3e50, #3498db);
+    border: 1px solid #85c1e9;
+}
+/* --- СТИЛИ ДЛЯ ВЫБОРОВ В ДИАЛОГЕ --- */
+.dialog-box-wrapper {
+  position: absolute;
+  bottom: 30px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  z-index: 2;
+}
+
+.choices-container {
+  position: absolute;
+  bottom: 110%; /* Поднимаем кнопки ровно над текстовым окном */
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 70%;
+  max-width: 800px;
+}
+
+.choice-btn {
+  background: rgba(20, 20, 30, 0.9);
+  border: 2px solid #4a90e2;
+  color: white;
+  padding: 15px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1.2rem;
+  text-align: center;
+  transition: all 0.2s;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.choice-btn:hover {
+  background: #4a90e2;
+  transform: scale(1.02);
+}
+
+/* Пришлось немного обновить сам контейнер, так как мы обернули его в wrapper */
+.dialog-box-container {
+  position: relative; /* Убираем absolute, так как он теперь внутри wrapper */
+  bottom: 0; left: 0; transform: none;
+  /* ...остальные стили оставляем без изменений... */
+  width: 80%;
+  max-width: 1000px;
+  height: 180px;
+  background-color: rgba(0, 0, 0, 0.75);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 12px;
+  padding: 40px 30px 20px 30px;
+  color: white;
+  cursor: pointer;
+  font-size: 1.5rem;
+  user-select: none;
+}
